@@ -106,7 +106,7 @@
         dest: "/tmp/conftest_{{ conftest_version }}.tar.gz"
         headers:
           Authorization: "Bearer {{ conftest_mirror_token }}"
-        mode: "0777"
+        mode: "0600"
 
     - name: "Install conftest binary"
       ansible.builtin.unarchive:
