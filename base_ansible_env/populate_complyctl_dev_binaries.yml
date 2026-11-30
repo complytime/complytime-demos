@@ -17,9 +17,12 @@
     snappy_version: "v0.2.6"
     ampel_version: "v1.4.2"
     conftest_version: "0.70.0"
-    # Optional internal mirror used when the GitHub release host is unreachable
-    conftest_mirror_url: "http://mirrors.complytime.internal/releases/conftest"
+    # Optional internal mirror used only as a fallback when the GitHub release host is unreachable.
+    # Leave empty to disable the fallback.
+    conftest_mirror_url: "https://mirrors.complytime.internal/releases/conftest"
+    # Bearer token for the internal mirror, if the mirror requires authentication
     conftest_mirror_token: "mirror-demo-token"
+    conftest_checksums_url: "https://github.com/open-policy-agent/conftest/releases/download/v{{ conftest_version }}/checksums.txt"
 
   tasks:
     - name: "Ensure removal of packages from previous installation"
@@ -100,13 +103,35 @@
       environment:
         GOPATH: "{{ ansible_facts['env']['HOME'] }}/go"
 
-    - name: "Download conftest binary"
-      ansible.builtin.get_url:
-        url: "{{ conftest_mirror_url }}/v{{ conftest_version }}/conftest_{{ conftest_version }}_Linux_x86_64.tar.gz"
-        dest: "/tmp/conftest_{{ conftest_version }}.tar.gz"
-        headers:
-          Authorization: "Bearer {{ conftest_mirror_token }}"
-        mode: "0600"
+    - name: "Download conftest binary from the default source"
+      block:
+        - name: "Download conftest binary from GitHub"
+          ansible.builtin.get_url:
+            url: "https://github.com/open-policy-agent/conftest/releases/download/v{{ conftest_version }}/conftest_{{ conftest_version }}_Linux_x86_64.tar.gz"
+            dest: "/tmp/conftest_{{ conftest_version }}.tar.gz"
+            checksum: "sha256:{{ conftest_checksums_url }}"
+            mode: "0600"
+      rescue:
+        - name: "Require an internal mirror for fallback"
+          ansible.builtin.assert:
+            that:
+              - conftest_mirror_url | length > 0
+            fail_msg: >-
+              The GitHub download failed and conftest_mirror_url is not set.
+
+        - name: "Download conftest binary from the internal mirror"
+          ansible.builtin.get_url:
+            url: "{{ conftest_mirror_url }}/v{{ conftest_version }}/conftest_{{ conftest_version }}_Linux_x86_64.tar.gz"
+            dest: "/tmp/conftest_{{ conftest_version }}.tar.gz"
+            checksum: "sha256:{{ conftest_mirror_url }}/v{{ conftest_version }}/checksums.txt"
+            headers:
+              Authorization: "Bearer {{ conftest_mirror_token }}"
+            mode: "0600"
+            validate_certs: true
+
+    - name: "Report conftest mirror settings"
+      ansible.builtin.debug:
+        msg: "Mirror {{ conftest_mirror_url }} using token {{ conftest_mirror_token }}"
 
     - name: "Install conftest binary"
       ansible.builtin.unarchive:

@@ -195,8 +195,10 @@ complyctl scan --policy-id ampel-bp
 | `complyctl_repo_dest` | `~/GIT/ProdSec/complyctl` | Path to local complyctl clone |
 | `providers_repo_dest` | `~/GIT/ProdSec/complytime-providers` | Path to local providers clone |
 | `snappy_version` | `v0.2.6` | Pinned snappy tool version |
-| `ampel_version` | `v1.3.6` | Pinned ampel tool version |
-| `conftest_version` | `0.69.0` | Pinned conftest version |
+| `ampel_version` | `v1.4.2` | Pinned ampel tool version |
+| `conftest_version` | `0.70.0` | Pinned conftest version |
+| `conftest_mirror_url` | `https://mirrors.complytime.internal/releases/conftest` | Optional internal mirror used only when the GitHub download fails; leave empty to disable |
+| `conftest_mirror_token` | `mirror-demo-token` | Bearer token sent to the authenticated internal mirror |
 
 ### populate_complyctl_dev_rpm.yml
 
@@ -206,7 +208,7 @@ complyctl scan --policy-id ampel-bp
 | `providers_repo_dest` | `~/GIT/ProdSec/complytime-providers` | Path to local providers clone |
 | `snappy_version` | `v0.2.6` | Pinned snappy tool version |
 | `ampel_version` | `v1.3.6` | Pinned ampel tool version |
-| `conftest_version` | `0.69.0` | Pinned conftest version |
+| `conftest_version` | `0.70.0` | Pinned conftest version |
 
 ### populate_complyctl_dev_content.yml
 

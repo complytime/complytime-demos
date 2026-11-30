@@ -13,7 +13,7 @@
     # Keep in sync with populate_complyctl_dev_binaries.yml
     snappy_version: "v0.2.6"
     ampel_version: "v1.3.6"
-    conftest_version: "0.69.0"
+    conftest_version: "0.70.0"
 
   tasks:
     # --- Cleanup previous installations ---
